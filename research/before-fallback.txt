@@ -1,0 +1,44 @@
+snake Added 29 samples for snake Snake · 100%
+horse Added 30 samples for horse None · 100%
+tiger Added 30 samples for tiger Snake · 100%
+ram Added 21 samples for ram Tiger · 88%
+boar Added 21 samples for ram Boar · 100%
+dog Added 26 samples for dog Dog · 100%
+none Added 32 samples for none None · 100%
+snake Snake · 100%
+Snake
+◇
+◇
+Personal calibration active
+horse Horse · 100%
+Snake
+Horse
+◇
+Personal calibration active
+tiger Cinder Bloom
+◇
+◇
+◇
+Cooling down · 2.8s
+none None · 100%
+◇
+◇
+◇
+Personal calibration active
+ram Ram · 100%
+Ram
+◇
+◇
+Personal calibration active
+snake Snake · 100%
+Ram
+Snake
+◇
+Personal calibration active
+tiger None · 100%
+Ram
+Snake
+◇
+Personal calibration active
+View all techniques ↗︎
+1 / 6 discovered

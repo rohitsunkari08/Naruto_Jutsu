@@ -1,0 +1,6 @@
+
+> bloom@1.0.0 test
+> node --experimental-strip-types test.mjs
+
+Maximum probability error 5.4000326432657175e-9
+Feature parity, 24 combo replays, release, cooldown, tracking loss, suffix and timeout passed
