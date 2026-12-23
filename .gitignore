@@ -1,0 +1,71 @@
+# npm, Vite and test output
+node_modules/
+dist/
+.vite/
+coverage/
+playwright-report/
+test-results/
+*.tsbuildinfo
+*.log
+# Copied by scripts/runtime.mjs before development and production builds
+/public/wasm/
+/public/assets/ort-wasm-simd-threaded.mjs
+/public/ort-wasm-simd-threaded.wasm
+
+# Private camera data, downloaded archives and app exports
+[Ss]ealcraft-*.json
+[Ss]ealcraft-*.jpg
+[Ss]ealcraft-*.png
+cast*.jpg
+*.webm
+*.mp4
+*.mov
+*.zip
+profiles/
+exports/
+captures/
+recordings/
+upload/
+private/
+
+# Training data and intermediate files
+data/
+datasets/
+runs/
+research/result/
+research/hand_landmarker.task
+research/landmarks.csv
+research/review.csv
+research/sheet-*.jpg
+*.pt
+*.pth
+*.npy
+*.npz
+*.pkl
+*.joblib
+# The small production models and JSON test fixtures belong in Git.
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+
+# Credentials, local settings and OS files
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.pfx
+*.local
+.vercel/
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+Desktop.ini

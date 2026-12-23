@@ -1,28 +1,35 @@
 {
-  "name": "bloom",
+  "name": "sealcraft",
   "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
+  "description": "A browser-based ninja hand-sign game with camera and tap controls.",
   "scripts": {
     "test": "node --experimental-strip-types test.mjs",
     "dev": "vite",
-    "build": "tsc --noEmit && vite build --base ./"
+    "build": "tsc --noEmit && vite build --base ./",
+    "predev": "node scripts/runtime.mjs",
+    "prebuild": "node scripts/runtime.mjs",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit"
   },
-  "keywords": [],
-  "author": "",
   "license": "ISC",
   "type": "module",
   "dependencies": {
     "@fontsource/yuji-syuku": "^5.3.2",
     "@fontsource/zen-kaku-gothic-new": "^5.3.2",
     "@mediapipe/tasks-vision": "^0.10.22-rc.20250304",
-    "@types/react": "^19.3.4",
-    "@types/react-dom": "^19.3.0",
-    "@types/three": "^0.180.0",
     "onnxruntime-web": "^1.22.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "three": "^0.180.0",
+    "three": "^0.180.0"
+  },
+  "private": true,
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@types/three": "^0.180.0",
     "typescript": "^5.9.3",
     "vite": "^7.3.8"
   }

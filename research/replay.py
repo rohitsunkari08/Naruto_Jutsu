@@ -17,6 +17,7 @@ with sync_playwright() as api:
  p.goto('http://127.0.0.1:8304/')
  p.evaluate("""async images=>{window.sign='snake';const c=document.createElement('canvas');c.width=c.height=640;for(const [k,src] of Object.entries(images)){const im=new Image();im.src=src;await im.decode();images[k]=im}setInterval(()=>c.getContext('2d').drawImage(images[sign],0,0),40);navigator.mediaDevices.getUserMedia=async()=>window.stream=c.captureStream(24)}""",imgs)
  def click(s):p.get_by_text(s,exact=True).first.click()
+ p.select_option('.mode select','landmarks')
  click('Practice')
  p.wait_for_timeout(1600)
  for sign in imgs:

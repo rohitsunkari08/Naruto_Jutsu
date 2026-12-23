@@ -8,6 +8,8 @@ class Static(http.server.SimpleHTTPRequestHandler):
         super().end_headers()
 if __name__=='__main__':
     folder=pathlib.Path(__file__).resolve().parent/'dist'
+    if not (folder/'index.html').is_file():
+        raise SystemExit('Build the app first with npm ci and npm run build.')
     handler=functools.partial(Static,directory=str(folder))
     for port in [8164,0]:
         try:

@@ -1,0 +1,39 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Seal study · Phase 0</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#121a2b;color:#e8dfc8;font:16px/1.5 system-ui}main{max-width:930px;margin:auto;padding:36px 5vw}h1,h2{font:normal 2rem Georgia;margin:0}h1{font-size:clamp(2rem,6vw,3.8rem);line-height:1.05;letter-spacing:-.035em}header{border-top:1px solid #b8aa9055;padding-top:18px;display:flex;align-items:center;gap:16px}svg{width:64px;flex:none}p{color:#bac5d4;margin:12px 0 20px}button{border:1px solid #aa9f8966;background:transparent;color:inherit;padding:8px 13px;cursor:pointer;font:inherit;font-size:.94rem}button[aria-pressed=true]{background:#e8dfc8;color:#141b2d}nav,.legend{display:flex;flex-wrap:wrap;gap:7px;align-items:center}label{margin-left:auto}input{accent-color:#4fb3e8}section{padding:20px 0;border-bottom:1px solid #b8aa9055;margin-bottom:18px}.legend{font-size:.83rem;color:#d2d9e5;margin:18px 0 8px;gap:14px}i{display:inline-block;width:10px;height:10px;background:var(--c);margin-right:5px}.row{display:grid;grid-template-columns:85px 1fr 65px;align-items:center;gap:10px;padding:5px 0;font-variant-numeric:tabular-nums}.bar{display:flex;height:15px}b{text-align:right;font-weight:500}span{font-size:.85rem;color:#bac5d4}summary{cursor:pointer}table{font-size:.9rem;width:100%;text-align:right;border-collapse:collapse}th,td{padding:5px;border-bottom:1px solid #b8aa9033}th:first-child,td:first-child{text-align:left}a{color:#87cef4}strong{color:#e8dfc8}footer{font-size:.85rem}#metric{color:#7fd4ff;font:normal 2rem Georgia}#sub{margin:0 0 15px}
+@media(max-width:540px){main{padding:22px 5vw}label{margin:6px 0;width:100%}.row{grid-template-columns:69px 1fr 52px;font-size:.89rem;gap:6px}svg{width:45px}table{font-size:.78rem}th,td{padding:3px}}
+</style>
+<main><header><svg viewBox="0 0 70 70" aria-hidden="true"><path fill="#b3352b" d="M50 9C24-5 0 16 5 42S42 75 58 53C39 68 13 54 14 33 15 15 35 8 50 9M41 15C63 25 58 54 41 59 74 54 74 13 41 15"/><path stroke="#e8dfc8" fill="none" stroke-width="3" d="M25 32h20M35 22v27m-10-6 10-11 10 11"/></svg><h1>Can we track both hands?</h1></header>
+<p>Phase 0 · MediaPipe on 6,138 labelled frames. Two detected hands are a starting point. A classifier still has to identify the sign.</p>
+<nav><button id="full">Full frame</button><button id="crop">Padded crop</button><label><input id="core" type="checkbox"> Original six only</label></nav>
+<section><div id="metric"></div><p id="sub"></p>
+<div class="legend"><div><i style="--c:#60c8f1"></i>Two hands</div><div><i style="--c:#d7ba7d"></i>One hand</div><div><i style="--c:#bb5660"></i>Missed</div></div>
+<div id="chart"></div><p>Percentages show frames with two detections. Rows stay in full-frame order for comparison.</p>
+<details><summary>Exact counts for this view</summary><table><thead><tr><th>Sign</th><th>Frames</th><th>Two</th><th>One</th><th>Zero</th></tr></thead><tbody></tbody></table></details></section>
+<h2>What to test next</h2>
+<p>Start with full frames. For poses that merge into one detection, compare a one-hand fallback with an image classifier on fresh webcam clips. Keep a separate group of people for final testing. The supplied five validation and test frames all show Bird and sit among adjacent training frames.</p>
+<details><summary>How the audit works</summary><p>MediaPipe 0.10.31 in image mode, up to two hands, detection threshold 0.40. Each 640 × 640 image was also measured using the annotated bounding box expanded by 20% per side and clipped to the image. Those boxes are unavailable in live video. Four empty labels were excluded. Closely spaced frames count individually, so this measures coverage of the export and cannot estimate reliability across new users.</p></details>
+<footer><p>Source · <a href="https://universe.roboflow.com/vgu-aeaes/naruto-hand-sign/dataset/3">vgu, naruto hand sign v3</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · Derived tracking counts</p></footer>
+</main><script>
+const data=PAYLOAD, $=s=>document.querySelector(s)
+let crop=false
+const pct=(n,t)=>(100*n/t).toFixed(1)+'%'
+function draw(){
+ const rows=data.filter(r=>!$('#core').checked||r.core)
+ let n=0,k=0
+ $('#chart').replaceChildren();$('tbody').replaceChildren()
+ $('#full').setAttribute('aria-pressed',!crop);$('#crop').setAttribute('aria-pressed',crop)
+ for(const r of rows){
+ const counts=crop?[r.crop2,r.crop1,r.crop0]:[r.two,r.one,r.zero]
+ n+=r.n;k+=counts[0]
+ const name=r.sign[0].toUpperCase()+r.sign.slice(1)
+ const bars=counts.map((x,i)=>'<div style="background:'+['#60c8f1','#d7ba7d','#bb5660'][i]+';width:'+100*x/r.n+'%"></div>').join('')
+ $('#chart').insertAdjacentHTML('beforeend','<div class="row"><div>'+name+'</div><div class="bar">'+bars+'</div><b>'+pct(counts[0],r.n)+'</b></div>')
+ $('tbody').insertAdjacentHTML('beforeend','<tr>'+[name,r.n,...counts].map(x=>'<td>'+x+'</td>').join('')+'</tr>')
+ }
+ $('#metric').textContent=pct(k,n)+' with both hands'
+ $('#sub').textContent=k.toLocaleString('en-US')+' of '+n.toLocaleString('en-US')+' frames across '+rows.length+' signs'
+}
+$('#full').onclick=()=>{crop=false;draw()};$('#crop').onclick=()=>{crop=true;draw()};$('#core').onchange=draw;draw()
+</script></html>

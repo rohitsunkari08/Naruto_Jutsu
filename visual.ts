@@ -5,6 +5,7 @@ export type Box = { x: number; y: number; w: number; h: number; score: number };
 let encoder: ort.InferenceSession, locator: ort.InferenceSession;
 ort.env.wasm.numThreads = 1;
 ort.env.wasm.wasmPaths = {
+  mjs: new URL("./assets/ort-wasm-simd-threaded.mjs", document.baseURI).href,
   wasm: new URL("./ort-wasm-simd-threaded.wasm", document.baseURI).href,
 };
 const work = document.createElement("canvas");

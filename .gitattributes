@@ -1,0 +1,12 @@
+* text=auto eol=lf
+*.bat text eol=crlf
+*.onnx binary
+*.tflite binary
+*.task binary
+*.wasm binary
+*.png binary
+*.jpg binary
+*.woff2 binary
+package-lock.json linguist-generated=true
+public/*.json linguist-generated=true
+research/*.json linguist-generated=true
