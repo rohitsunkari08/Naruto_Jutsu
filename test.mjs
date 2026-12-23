@@ -64,3 +64,64 @@ for (const art of arts){
  assert.deepEqual(chain.seq,[])
 }
 console.log('All six tap combos, cooldowns and timeout passed')
+
+// Check drawing parameters at the beginning, peak and end of each effect.
+const {paint, unlock, tone, quiet} = await import("./effects.ts")
+function drawTrace(art, time, reduced, low, mask) {
+  const trace = []
+  let depth = 0
+  const canvas = {width: 390, height: 844}
+  const ctx = new Proxy({canvas}, {
+    get(obj, key) {
+      if (key in obj) return obj[key]
+      return (...args) => {
+        for (const arg of args) if (typeof arg === "number") assert(Number.isFinite(arg))
+        if (key === "save") depth++
+        if (key === "restore") assert(--depth >= 0)
+        if (key === "ellipse") assert(args[2] >= 0 && args[3] >= 0)
+        trace.push([key, ...args])
+        if (key.startsWith("create")) return {addColorStop() {}}
+      }
+    },
+  })
+  paint(ctx, art, time, 195, 420, mask ? canvas : null, reduced, low)
+  assert.equal(depth, 0)
+  return trace
+}
+for (const art of arts) {
+  for (const t of [0, .1, .5, .95, 1]) {
+    for (const low of [true, false]) drawTrace(art, t, false, low, false)
+  }
+  assert.deepEqual(drawTrace(art,.25,true,false,false),drawTrace(art,.75,true,false,false))
+}
+assert(drawTrace(arts[3],.5,false,false,true).some(([op])=>op==="drawImage"))
+console.log("Effect bounds, reduced motion and paper mask checks passed")
+
+// A mute must cancel scheduled voices as well as those already playing.
+const scheduled = new Set()
+function audioNode(){
+  const param={setValueAtTime(){},exponentialRampToValueAtTime(){}}
+  return {
+    gain:param,frequency:param,Q:{},connect(dest){return dest},
+    start(){scheduled.add(this)},stop(time){if(time===undefined)scheduled.delete(this)},
+  }
+}
+globalThis.AudioContext=class{
+  currentTime=1
+  sampleRate=8000
+  async resume(){}
+  createOscillator=audioNode
+  createBufferSource=audioNode
+  createGain=audioNode
+  createBiquadFilter=audioNode
+  createBuffer(_,size){return {getChannelData:()=>new Float32Array(size)}}
+}
+unlock()
+for (const art of [...arts,undefined]) {
+  tone(art)
+  assert(scheduled.size>0)
+  quiet()
+  assert.equal(scheduled.size,0)
+}
+delete globalThis.AudioContext
+console.log("Mute cancels current and scheduled sounds")

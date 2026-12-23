@@ -30,7 +30,7 @@ import {
   ImageSegmenter,
 } from "@mediapipe/tasks-vision";
 import { Chain, vector, predict, type Art, type Model, type P } from "./core";
-import { sparks, paint, tone } from "./effects";
+import { sparks, paint, tone, quiet } from "./effects";
 let hands: HandLandmarker, person: ImageSegmenter, model: Model;
 export async function load(progress: (n: number) => void) {
   const files = await FilesetResolver.forVisionTasks("./wasm");
@@ -170,7 +170,14 @@ export class Engine {
   stream?: MediaStream;
   raf = 0;
   gone = false;
-  mute = false;
+  private muted = false;
+  get mute() {
+    return this.muted;
+  }
+  set mute(value: boolean) {
+    this.muted = value;
+    if (value) quiet();
+  }
   overlay = false;
   practice = false;
   manual=false
@@ -235,6 +242,7 @@ export class Engine {
     this.fx = sparks(gl);
   }
   stop() {
+    quiet();
     this.gone = true;
     cancelAnimationFrame(this.raf);
     this.stream?.getTracks().forEach((t) => t.stop());
@@ -502,7 +510,7 @@ export class Engine {
             console.warn("Using paper fragments");
           }
         }
-        paint(c, a, u, x, y, this.mask, reduce);
+        paint(c, a, u, x, y, this.mask, reduce, low);
         if (!reduce) {
           gl.hidden = false;
           this.fx.draw(w, h, x, y, u, a.color, low);
