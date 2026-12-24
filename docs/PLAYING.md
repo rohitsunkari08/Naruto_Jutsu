@@ -12,7 +12,7 @@ Choose Play without camera to use six on-screen buttons instead. Tap Snake, Hors
 4. For a moving box, save your current export before switching to Auto crop on Home. Repeat teaching and testing for this mode. Its blue box follows a learned region, switching to an orange guide for a low locator score. It can drift to faces or clothing. The Box toggle only hides the drawing.
 5. For a future session, select the same mode and import its JSON. The previous landmark-only JSON works in Landmarks mode. It has no image content to convert. Visual profiles contain private numerical image features and timing, never raw photos. The camera runs locally.
 
-Both visual modes are experiments. The generic model is weak on several signs. Use personal teaching before trying combos. No physical webcam performance claim is made. See ../research/VISUAL.md for the benchmark. The application still loads MediaPipe for the existing mode and person segmentation. Visual sign classification runs independently of hand landmarks.
+Both visual modes are experiments. The generic model is weak on several signs. Use personal teaching before trying combos. No physical webcam performance claim is made. See ../research/VISUAL.md for the benchmark. Tap play and previews skip model downloads. Practice loads only the selected recognizer. Camera play additionally loads the person segmenter for Paper Double. If model setup fails, retry, return home or switch to tap play.
 
 ## Reuse a previous landmark export
 

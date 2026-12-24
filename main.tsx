@@ -57,18 +57,25 @@ function save(v: number[]) {
 }
 function App() {
   const [page, go] = useState("home"),
-    [progress, set] = useState(0),
+    [progress, set] = useState(100),
+    [attempt, retryLoad] = useState(0),
     [found, discover] = useState(read),
     [art, choose] = useState<Art>();
   const [choice, chooseMode] = useState<Mode>(method);
   const [mute, silence] = useState(false);
   const exit = () => go(page === "preview" ? "scroll" : "home");
+  function enter(target: "play" | "practice") {
+    set(0)
+    go(target)
+  }
   useEffect(() => {
-    load(set).catch((e) => {
-      console.error(e);
-      set(-1);
-    });
-  }, []);
+    if (page !== "play" && page !== "practice") return
+    let active = true
+    load(value => { if (active) set(value) }, page === "play").catch(err => {
+      if (active) { console.error(err); set(-1) }
+    })
+    return () => { active = false }
+  }, [page, attempt])
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
       if (e.key === "Escape") exit();
@@ -76,13 +83,15 @@ function App() {
     window.addEventListener("keydown", key);
     return () => window.removeEventListener("keydown", key);
   }, [page]);
-  if (progress < 100)
+  if ((page === "practice" || page === "play") && progress < 100)
     return (
       <main className="loader">
         {progress < 0 ? (
           <>
             <h2>Model loading failed</h2>
-            <button onClick={() => location.reload()}>Reload</button>
+            <p>Check your connection or choose another recognition mode.</p>
+            <button onClick={() => { set(0); retryLoad(n => n + 1) }}>Try again</button>
+            <button onClick={() => { unlock(); go("tap") }}>Play without camera</button>
           </>
         ) : (
           <>
@@ -98,13 +107,14 @@ function App() {
                 strokeDasharray={progress + " 100"}
               />
             </svg>
-            Loading models · {progress}%
+            <span role="status">Loading models · {progress}%</span>
             <p>
               An original ninja fan experience. Your camera video never leaves
               your device.
             </p>
           </>
         )}
+        <button onClick={exit}>← Home</button>
       </main>
     );
   return (
@@ -148,7 +158,7 @@ function App() {
                     className="primary"
                     onClick={() => {
                       unlock();
-                      go("play");
+                      enter("play");
                     }}
                   >
                     Enter the dojo <b>→</b>
@@ -157,7 +167,7 @@ function App() {
                     className="link"
                     onClick={() => {
                       unlock();
-                      go("practice");
+                      enter("practice");
                     }}
                   >
                     Practice

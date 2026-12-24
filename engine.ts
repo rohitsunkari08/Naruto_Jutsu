@@ -32,29 +32,43 @@ import {
 import { Chain, vector, predict, type Art, type Model, type P } from "./core";
 import { sparks, paint, tone, quiet } from "./effects";
 let hands: HandLandmarker, person: ImageSegmenter, model: Model;
-export async function load(progress: (n: number) => void) {
-  const files = await FilesetResolver.forVisionTasks("./wasm");
-  progress(15);
-  model = await fetch("./model.json").then((r) => r.json());
-  progress(25);
-  hands = await HandLandmarker.createFromOptions(files, {
-    baseOptions: { modelAssetPath: "./hand_landmarker.task" },
-    runningMode: "VIDEO",
-    numHands: 2,
-    minHandDetectionConfidence: 0.4,
-  });
-  progress(80);
-  try {
-    person = await ImageSegmenter.createFromOptions(files, {
-      baseOptions: { modelAssetPath: "./person.tflite" },
-      runningMode: "VIDEO",
-      outputConfidenceMasks: true,
-      outputCategoryMask: false,
-    });
-  } catch {
-    console.warn("Paper fallback");
-  }
-  progress(100);
+// Serialize setup when someone exits a loading screen and changes modes.
+let pending = Promise.resolve()
+export function load(progress: (n: number) => void, play: boolean) {
+  const selected = method
+  const task = pending.then(async () => {
+    progress(10)
+    if (selected === "landmarks") {
+      if (!hands) {
+        const files = await FilesetResolver.forVisionTasks("./wasm")
+        const response = await fetch("./model.json")
+        if (!response.ok) throw Error("Landmark weights unavailable")
+        model = await response.json()
+        progress(30)
+        hands = await HandLandmarker.createFromOptions(files, {
+          baseOptions: { modelAssetPath: "./hand_landmarker.task" },
+          runningMode: "VIDEO", numHands: 2, minHandDetectionConfidence: .4,
+        })
+      }
+    } else {
+      await prepare(selected)
+    }
+    progress(80)
+    if (play && !person) {
+      try {
+        const files = await FilesetResolver.forVisionTasks("./wasm")
+        person = await ImageSegmenter.createFromOptions(files, {
+          baseOptions: { modelAssetPath: "./person.tflite" },
+          runningMode: "VIDEO", outputConfidenceMasks: true, outputCategoryMask: false,
+        })
+      } catch {
+        console.warn("Segmentation unavailable. Using paper fragments.")
+      }
+    }
+    progress(100)
+  })
+  pending = task.catch(() => {})
+  return task
 }
 type Row = {
   clip: number;
@@ -278,12 +292,9 @@ export class Engine {
       gl = this.gl,
       c = canvas.getContext("2d")!;
     const visual = method !== "landmarks";
+    const labels = visual || preview || this.manual ? targets : model.labels;
     let region: Box | undefined;
     if (!preview&&!this.manual) {
-      if (visual) {
-        await prepare(method);
-        if (this.gone) return;
-      }
       if (!navigator.mediaDevices?.getUserMedia)
         throw Error("Use HTTPS or localhost in a browser with camera access.");
       const stream = await navigator.mediaDevices.getUserMedia({
@@ -362,7 +373,7 @@ export class Engine {
         c.drawImage(video, dx, dy, dw, dh);
         c.restore();
         if ((this.practice||t>=this.chain.until) && video.currentTime !== last && t - prev > 32) {
-          if (t - prev > 450) this.chain.update(t, [], model.labels);
+          if (t - prev > 450) this.chain.update(t, [], labels);
           prev = t;
           last = video.currentTime;
           let x: number[] | null;
@@ -377,12 +388,12 @@ export class Engine {
           }
           const p = x
             ? visual
-              ? probabilities(x, model.labels)
+              ? probabilities(x, labels)
               : classify(x)
             : [];
           const ch = this.chain,
             old = ch.last;
-          const [n, s, a] = ch.update(t, p, model.labels);
+          const [n, s, a] = ch.update(t, p, labels);
           name = n;
           score = s;
           if (!this.practice && old !== ch.last && !this.mute && !a) tone();
@@ -398,7 +409,7 @@ export class Engine {
                 clip: start,
                 personal: visual
                   ? ready()
-                  : model.labels.every((s) => calibration[s]?.length >= 5),
+                  : labels.every((s) => calibration[s]?.length >= 5),
                 target,
                 mode,
                 t: t - start,
@@ -539,7 +550,7 @@ export class Engine {
           ms: Math.round(ms),
           remaining: Math.max(0, this.chain.until - t),
           cast: this.active?.name || "",
-          ready: model.labels.filter(
+          ready: labels.filter(
             (s) => (visual ? visualBank : calibration)[s]?.length >= 5,
           ).length,
           stage: rec ? (rec.mode==="teach"?"Teach":"Test")+(this.guided?" · "+(7-this.queue.length)+"/7":"") : "",
